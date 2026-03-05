@@ -9,26 +9,26 @@ import type { AdminPath, AdminPathKey } from "metabase-types/store";
 
 export const getAdminPaths: () => AdminPath[] = () => {
   const items: AdminPath[] = [
-    {
-      name: t`Settings`,
-      path: "/admin/settings",
-      key: "settings",
-    },
+    // {
+    //   name: t`Settings`,
+    //   path: "/admin/settings",
+    //   key: "settings",
+    // },
     {
       name: t`Databases`,
       path: "/admin/databases",
       key: "databases",
     },
-    {
-      name: t`Embedding`,
-      path: "/admin/embedding",
-      key: "embedding",
-    },
-    {
-      name: t`AI`,
-      path: "/admin/metabot",
-      key: "metabot",
-    },
+    // {
+    //   name: t`Embedding`,
+    //   path: "/admin/embedding",
+    //   key: "embedding",
+    // },
+    // {
+    //   name: t`AI`,
+    //   path: "/admin/metabot",
+    //   key: "metabot",
+    // },
     {
       name: t`Table Metadata`,
       path: "/admin/datamodel",
@@ -44,11 +44,11 @@ export const getAdminPaths: () => AdminPath[] = () => {
       path: "/admin/permissions",
       key: "permissions",
     },
-    {
-      name: t`Performance`,
-      path: "/admin/performance",
-      key: "performance",
-    },
+    // {
+    //   name: t`Performance`,
+    //   path: "/admin/performance",
+    //   key: "performance",
+    // },
     {
       name: t`Tools`,
       path: "/admin/tools",

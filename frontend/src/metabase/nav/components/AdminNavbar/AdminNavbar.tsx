@@ -4,15 +4,16 @@ import { push } from "react-router-redux";
 import { t } from "ttag";
 
 import { LogoIcon } from "metabase/common/components/LogoIcon";
-import { useDispatch, useSelector } from "metabase/lib/redux";
+import { useDispatch } from "metabase/lib/redux";
+// import { useSelector } from "metabase/lib/redux";
 import { useRegisterShortcut } from "metabase/palette/hooks/useRegisterShortcut";
-import { getIsPaidPlan } from "metabase/selectors/settings";
-import { getUserIsAdmin } from "metabase/selectors/user";
+// import { getIsPaidPlan } from "metabase/selectors/settings";
+// import { getUserIsAdmin } from "metabase/selectors/user";
 import { Button, Icon } from "metabase/ui";
 import type { AdminPath } from "metabase-types/store";
 
 import { AppSwitcher } from "../AppSwitcher";
-import StoreLink from "../StoreLink";
+// import StoreLink from "../StoreLink";
 
 import { AdminNavItem } from "./AdminNavItem";
 import { AdminNavLink } from "./AdminNavItem.styled";
@@ -38,8 +39,8 @@ export const AdminNavbar = ({
   path: currentPath,
   adminPaths,
 }: AdminNavbarProps) => {
-  const isPaidPlan = useSelector(getIsPaidPlan);
-  const isAdmin = useSelector(getUserIsAdmin);
+  // const isPaidPlan = useSelector(getIsPaidPlan);
+  // const isAdmin = useSelector(getUserIsAdmin);
   const dispatch = useDispatch();
 
   useRegisterShortcut(
@@ -88,7 +89,7 @@ export const AdminNavbar = ({
           ))}
         </AdminNavbarItems>
 
-        {!isPaidPlan && isAdmin && <StoreLink />}
+        {/* {!isPaidPlan && isAdmin && <StoreLink />} */}
       </MobileHide>
       <AdminButtons>
         <MobileNavbar adminPaths={adminPaths} currentPath={currentPath} />
