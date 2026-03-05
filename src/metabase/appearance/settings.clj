@@ -190,7 +190,7 @@ See [fonts](../configuring-metabase/fonts.md).")
   :type       :string
   :audit      :getter
   :feature    :whitelabel
-  :default    "app/assets/img/logo.svg"
+  :default    "app/assets/img/logo-byt.png"
   :doc "Inline styling and inline scripts are not supported.")
 
 (defsetting application-favicon-url

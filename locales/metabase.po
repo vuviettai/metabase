@@ -26131,7 +26131,7 @@ msgstr ""
 
 #: frontend/src/metabase/nav/components/AdminNavbar/AdminNavbar.tsx:77
 msgid "Metabase Admin"
-msgstr ""
+msgstr "BYT-IOC"
 
 #: frontend/src/metabase/nav/components/AdminNavbar/AdminNavbar.tsx:129
 msgid "Navigation links"

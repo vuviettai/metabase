@@ -10,7 +10,7 @@ import { LOADING_MESSAGE_BY_SETTING } from "../whitelabel/lib/loading-message";
 
 import type { EnterpriseState } from "./types";
 
-const DEFAULT_LOGO_URL = "app/assets/img/logo.svg";
+const DEFAULT_LOGO_URL = "app/assets/img/logo-byt.png";
 
 const getCustomLogoUrl = (settingValues: EnterpriseSettings) => {
   return (

@@ -26,7 +26,7 @@
     (nil? logo-url)
     nil
 
-    (= logo-url "app/assets/img/logo.svg")
+    (= logo-url "app/assets/img/logo-byt.png")
     {:image-src  "http://static.metabase.com/email_logo.png"
      :attachment nil}
 

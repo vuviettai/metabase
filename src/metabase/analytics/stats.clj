@@ -149,7 +149,7 @@
    :embedding_app_origin_interactive_set (setting/get :embedding-app-origins-interactive)
    :appearance_site_name                 (not= (appearance/site-name) "Metabase")
    :appearance_help_link                 (appearance/help-link)
-   :appearance_logo                      (not= (appearance/application-logo-url) "app/assets/img/logo.svg")
+   :appearance_logo                      (not= (appearance/application-logo-url) "app/assets/img/logo-byt.png")
    :appearance_favicon                   (not= (appearance/application-favicon-url) "app/assets/img/favicon.ico")
    :appearance_loading_message           (not= (appearance/loading-message) :doing-science)
    :appearance_metabot_greeting          (not (appearance/show-metabot))

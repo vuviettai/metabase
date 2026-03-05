@@ -11,7 +11,7 @@ describe("getLogoUrl", () => {
       settings: createMockSettingsState(),
     });
 
-    const expectedDefaultLogoUrl = "app/assets/img/logo.svg";
+    const expectedDefaultLogoUrl = "app/assets/img/logo-byt.png";
 
     expect(getLogoUrl(states)).toBe(expectedDefaultLogoUrl);
   });
@@ -23,7 +23,7 @@ describe("getLogoUrl", () => {
       }),
     });
 
-    const expectedDefaultLogoUrl = "app/assets/img/logo.svg";
+    const expectedDefaultLogoUrl = "app/assets/img/logo-byt.png";
 
     expect(getLogoUrl(states)).toBe(expectedDefaultLogoUrl);
   });

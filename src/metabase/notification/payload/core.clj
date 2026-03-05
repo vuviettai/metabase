@@ -106,7 +106,7 @@
    For data URIs, returns the raw data URI - the email channel will convert it to an attachment."
   []
   (let [url (appearance/application-logo-url)]
-    (if (= url "app/assets/img/logo.svg")
+    (if (= url "app/assets/img/logo-byt.png")
       "http://static.metabase.com/email_logo.png"
       url)))
 
