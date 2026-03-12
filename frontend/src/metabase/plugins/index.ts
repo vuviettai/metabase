@@ -59,6 +59,10 @@ export {
   type IllustrationValue,
 } from "./oss/core";
 export {
+  PLUGIN_ADMIN_NAVBAR_ITEM_GETTERS,
+  type GetAdminNavbarItems,
+} from "./oss/navbar";
+export {
   PLUGIN_DASHCARD_MENU,
   type PluginDashcardMenu,
 } from "./oss/dashcard-menu";
@@ -175,6 +179,7 @@ import { reinitialize as reinitializeEntities } from "./oss/entities";
 import { reinitialize as reinitializeLibrary } from "./oss/library";
 import { reinitialize as reinitializeModelPersistence } from "./oss/model-persistence";
 import { reinitialize as reinitializeModeration } from "./oss/moderation";
+import { reinitialize as reinitializeNavbar } from "./oss/navbar";
 import { reinitialize as reinitializePermissions } from "./oss/permissions";
 import { reinitialize as reinitializeRemoteSync } from "./oss/remote-sync";
 import { reinitialize as reinitializeResourceDownloads } from "./oss/resource-downloads";
@@ -215,6 +220,7 @@ export function reinitialize() {
   reinitializeLibrary();
   reinitializeModelPersistence();
   reinitializeModeration();
+  reinitializeNavbar();
   reinitializePermissions();
   reinitializeRemoteSync();
   reinitializeResourceDownloads();

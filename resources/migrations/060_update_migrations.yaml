@@ -1,0 +1,212 @@
+databaseChangeLog:
+  - objectQuotingStrategy: QUOTE_ALL_OBJECTS
+
+  - changeSet:
+      id: v60.2026-03-12T10:00:00
+      author: metabase
+      comment: Create category_donvi_hanhchinh table
+      preConditions:
+        - onFail: MARK_RAN
+        - onError: MARK_RAN
+        - not:
+            tableExists:
+              tableName: category_donvi_hanhchinh
+      changes:
+        - createTable:
+            tableName: category_donvi_hanhchinh
+            remarks: Administrative unit category mapping for province and ward levels
+            columns:
+              - column:
+                  name: id
+                  type: int
+                  autoIncrement: true
+                  remarks: Primary key
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: MA_TINH_THANH_BNV
+                  type: varchar(20)
+                  remarks: Province code in BNV system
+                  constraints:
+                    nullable: false
+              - column:
+                  name: TEN_TINH_THANH
+                  type: varchar(255)
+                  remarks: Province or city name
+                  constraints:
+                    nullable: false
+              - column:
+                  name: MA_TINH_THANH_TMS
+                  type: varchar(20)
+                  remarks: Province code in TMS system
+                  constraints:
+                    nullable: false
+              - column:
+                  name: MA_QUAN_HUYEN_TMS
+                  type: varchar(20)
+                  remarks: Legacy district code in TMS
+                  constraints:
+                    nullable: false
+              - column:
+                  name: TEN_QUAN_HUYEN_TMS
+                  type: varchar(255)
+                  remarks: Legacy district name in TMS
+                  constraints:
+                    nullable: false
+              - column:
+                  name: MA_PHUONG_XA
+                  type: varchar(20)
+                  remarks: New ward code
+                  constraints:
+                    nullable: false
+              - column:
+                  name: TEN_PHUONG_XA
+                  type: varchar(255)
+                  remarks: New ward name
+                  constraints:
+                    nullable: false
+              - column:
+                  name: CREATED_AT
+                  type: ${timestamp_type}
+                  defaultValueComputed: current_timestamp
+                  remarks: Creation timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: UPDATED_AT
+                  type: ${timestamp_type}
+                  defaultValueComputed: current_timestamp
+                  remarks: Update timestamp
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: category_donvi_hanhchinh
+
+  - changeSet:
+      id: v60.2026-03-12T10:00:01
+      author: metabase
+      comment: Create category_donvi table
+      preConditions:
+        - onFail: MARK_RAN
+        - onError: MARK_RAN
+        - not:
+            tableExists:
+              tableName: category_donvi
+      changes:
+        - createTable:
+            tableName: category_donvi
+            remarks: Category table for units with tree structures
+            columns:
+              - column:
+                  name: id
+                  type: int
+                  autoIncrement: true
+                  remarks: Primary key
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: MA_DONVI
+                  type: varchar(100)
+                  remarks: Unique code of the unit
+                  constraints:
+                    unique: true
+                    nullable: false
+              - column:
+                  name: TEN_DONVI
+                  type: varchar(255)
+                  remarks: Display name of the unit
+                  constraints:
+                    nullable: false
+              - column:
+                  name: MA_DONVI_CHA
+                  type: varchar(100)
+                  remarks: Parent unit code in tree
+                  constraints:
+                    nullable: true
+              - column:
+                  name: LEVEL_NAME
+                  type: varchar(100)
+                  remarks: Level label in tree hierarchy
+                  constraints:
+                    nullable: false
+              - column:
+                  name: CREATED_AT
+                  type: ${timestamp_type}
+                  defaultValueComputed: current_timestamp
+                  remarks: Creation timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: UPDATED_AT
+                  type: ${timestamp_type}
+                  defaultValueComputed: current_timestamp
+                  remarks: Update timestamp
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: category_donvi
+
+  - changeSet:
+      id: v60.2026-03-12T10:00:02
+      author: metabase
+      comment: Create category_tongiao table
+      preConditions:
+        - onFail: MARK_RAN
+        - onError: MARK_RAN
+        - not:
+            tableExists:
+              tableName: category_tongiao
+      changes:
+        - createTable:
+            tableName: category_tongiao
+            remarks: Religion category table
+            columns:
+              - column:
+                  name: id
+                  type: int
+                  autoIncrement: true
+                  remarks: Primary key
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(100)
+                  remarks: Unique religion code
+                  constraints:
+                    unique: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+                  remarks: Religion name
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  remarks: Activation status
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: ${timestamp_type}
+                  defaultValueComputed: current_timestamp
+                  remarks: Creation timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: ${timestamp_type}
+                  defaultValueComputed: current_timestamp
+                  remarks: Update timestamp
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: category_tongiao
+

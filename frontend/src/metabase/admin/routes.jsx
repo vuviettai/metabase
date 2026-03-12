@@ -3,12 +3,19 @@ import { IndexRedirect, IndexRoute, Redirect, Route } from "react-router";
 import { t } from "ttag";
 
 import AdminApp from "metabase/admin/app/components/AdminApp";
+import {
+  AdministrativeCategoryPage,
+  CategoryApp,
+  EthnicityCategoryPage,
+  TreeUnitCategoryPage,
+} from "metabase/admin/category/components/CategoryApp";
 import { DatabaseEditApp } from "metabase/admin/databases/containers/DatabaseEditApp";
 import { DatabaseListApp } from "metabase/admin/databases/containers/DatabaseListApp";
 import { DatabasePage } from "metabase/admin/databases/containers/DatabasePage";
 import { RevisionHistoryApp } from "metabase/admin/datamodel/containers/RevisionHistoryApp";
 import { SegmentApp } from "metabase/admin/datamodel/containers/SegmentApp";
 import { SegmentListApp } from "metabase/admin/datamodel/containers/SegmentListApp";
+import { DataSourceApp } from "metabase/admin/datasource/components/DataSourceApp";
 import { AdminEmbeddingApp } from "metabase/admin/embedding/containers/AdminEmbeddingApp";
 import { AdminPeopleApp } from "metabase/admin/people/containers/AdminPeopleApp";
 import { EditUserModal } from "metabase/admin/people/containers/EditUserModal";
@@ -87,6 +94,33 @@ export const getRoutes = (store, CanAccessSettings, IsAdmin) => {
           {PLUGIN_ADVANCED_PERMISSIONS.getWritableConnectionInfoRoutes(IsAdmin)}
           <Route path=":databaseId" component={DatabaseEditApp}>
             {PLUGIN_DB_ROUTING.getDestinationDatabaseRoutes(IsAdmin)}
+          </Route>
+        </Route>
+        <Route
+          path="datasource"
+          title={t`DataSource`}
+          component={createAdminRouteGuard("datasource")}
+        >
+          <IndexRoute component={DataSourceApp} />
+        </Route>
+        <Route path="category" component={createAdminRouteGuard("category")}>
+          <Route component={CategoryApp}>
+            <IndexRedirect to="administrative-unit" />
+            <Route
+              path="administrative-unit"
+              title={t`Đơn vị hành chính`}
+              component={AdministrativeCategoryPage}
+            />
+            <Route
+              path="tree-unit"
+              title={t`Đơn vị`}
+              component={TreeUnitCategoryPage}
+            />
+            <Route
+              path="ethnicity"
+              title={t`Dân tộc`}
+              component={EthnicityCategoryPage}
+            />
           </Route>
         </Route>
         <Route path="datamodel" component={createAdminRouteGuard("data-model")}>

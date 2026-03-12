@@ -248,7 +248,63 @@ export function MainNavbarView({
             selectedId={collectionItem?.id}
             onItemSelect={onItemSelect}
           />
+          {/* Chi tieu section */}
+          {/* <SidebarSection>
+            <ErrorBoundary>
+              <CollapseSection
+                header={<SidebarHeading>{collectionsHeading}</SidebarHeading>}
+                initialState={expandCollections ? "expanded" : "collapsed"}
+                iconPosition="right"
+                iconSize={8}
+                onToggle={setExpandCollections}
+                rightAction={
+                  canWriteToCollections && !isTenantUser ? (
+                    <Tooltip label={t`Create a new collection`}>
+                      <ActionIcon
+                        aria-label={t`Create a new collection`}
+                        color="text-secondary"
+                        onClick={() => {
+                          trackNewCollectionFromNavInitiated();
+                          handleCreateNewCollection();
+                        }}
+                      >
+                        <Icon name="add" />
+                      </ActionIcon>
+                    </Tooltip>
+                  ) : null
+                }
+                role="section"
+                aria-label={t`Collections`}
+              >
+                {PLUGIN_REMOTE_SYNC.CollectionsNavTree ? (
+                  <PLUGIN_REMOTE_SYNC.CollectionsNavTree
+                    collections={regularCollections}
+                    selectedId={collectionItem?.id}
+                    onSelect={onItemSelect}
+                  />
+                ) : (
+                  <Tree
+                    data={regularCollections}
+                    selectedId={collectionItem?.id}
+                    onSelect={onItemSelect}
+                    TreeNode={SidebarCollectionLink}
+                    role="tree"
+                    aria-label="collection-tree"
+                  />
+                )}
+                {showOtherUsersCollections && (
+                  <PaddedSidebarLink
+                    icon="group"
+                    url={OTHER_USERS_COLLECTIONS_URL}
+                  >
+                    {t`Other users' personal collections`}
+                  </PaddedSidebarLink>
+                )}
+              </CollapseSection>
+            </ErrorBoundary>
+          </SidebarSection> */}
 
+          {/* Dashboard section */}
           <SidebarSection>
             <ErrorBoundary>
               <CollapseSection

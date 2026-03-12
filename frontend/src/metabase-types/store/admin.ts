@@ -12,13 +12,16 @@ export type AdminPathKey =
   | "metabot"
   | "people"
   | "databases"
+  | "datasource"
   | "permissions"
+  | "category"
   | "audit"
   | "tools"
   | "performance"
   | "performance-models"
   | "performance-dashboards-and-questions"
-  | "performance-databases";
+  | "performance-databases"
+  | (string & {});
 
 export type AdminPath = {
   key: AdminPathKey;

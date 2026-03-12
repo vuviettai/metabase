@@ -19,7 +19,7 @@ const getRoutes = () => (
     <IndexRedirect to="data" />
 
     <Route path="data" component={DataPermissionsPage}>
-      <IndexRedirect to="group" />
+      <IndexRedirect to="database" />
 
       <Route
         path="database(/:databaseId)(/schema/:schemaName)(/table/:tableId)"

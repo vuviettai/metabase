@@ -14,6 +14,7 @@
    [metabase.bookmarks.api]
    [metabase.bug-reporting.api]
    [metabase.cache.api]
+   [metabase.category.api]
    [metabase.channel.api]
    [metabase.cloud-migration.api]
    [metabase.collections-rest.api]
@@ -73,6 +74,7 @@
          metabase.bookmarks.api/keep-me
          metabase.bug-reporting.api/keep-me
          metabase.cache.api/keep-me
+         metabase.category.api/keep-me
          metabase.cloud-migration.api/keep-me
          metabase.comments.api/keep-me
          metabase.collections-rest.api/keep-me
@@ -154,6 +156,7 @@
    "/cache"                (+auth 'metabase.cache.api)
    "/card"                 (+auth metabase.queries-rest.api/card-routes)
    "/cards"                (+auth metabase.queries-rest.api/cards-routes)
+   "/category"             (+auth 'metabase.category.api)
    "/channel"              (+auth metabase.channel.api/channel-routes)
    "/cloud-migration"      (+auth 'metabase.cloud-migration.api)
    "/collection"           (+auth 'metabase.collections-rest.api)
