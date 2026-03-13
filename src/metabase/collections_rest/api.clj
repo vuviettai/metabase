@@ -84,7 +84,8 @@
 
   To include library collections and their descendants, pass in `include-library?` as `true`.
   By default, library-type collections are excluded. "
-  [{:keys [archived exclude-other-user-collections namespaces shallow collection-id personal-only include-library?]}]
+  [{:keys [archived exclude-other-user-collections namespaces shallow collection-id personal-only include-library?
+           collection-type]}]
   (cond->>
    (t2/select :model/Collection
               {:where [:and
@@ -107,6 +108,8 @@
                           [:not-in :type [collection/library-collection-type
                                           collection/library-data-collection-type
                                           collection/library-metrics-collection-type]]])
+                       (when collection-type
+                         [:= :type collection-type])
                        [:or
                         (when (contains? namespaces nil)
                           [:= :namespace nil])
@@ -146,11 +149,12 @@
 
   If personal-only is `true`, then return only personal collections where `personal_owner_id` is not `nil`."
   [_route-params
-   {:keys [archived exclude-other-user-collections namespace personal-only]} :- [:map
-                                                                                 [:archived                       {:default false} [:maybe ms/BooleanValue]]
-                                                                                 [:exclude-other-user-collections {:default false} [:maybe ms/BooleanValue]]
-                                                                                 [:namespace                      {:optional true} [:maybe ms/NonBlankString]]
-                                                                                 [:personal-only                  {:default false} [:maybe ms/BooleanValue]]]]
+   {:keys [archived exclude-other-user-collections namespace personal-only collection_type]} :- [:map
+                                                                                                 [:archived                       {:default false} [:maybe ms/BooleanValue]]
+                                                                                                 [:exclude-other-user-collections {:default false} [:maybe ms/BooleanValue]]
+                                                                                                 [:namespace                      {:optional true} [:maybe ms/NonBlankString]]
+                                                                                                 [:collection_type                {:optional true} [:maybe ms/NonBlankString]]
+                                                                                                 [:personal-only                  {:default false} [:maybe ms/BooleanValue]]]]
   (as->
    (select-collections {:archived                       (boolean archived)
                         :exclude-other-user-collections exclude-other-user-collections
@@ -161,7 +165,8 @@
                                                           #{nil})
                         :shallow                        false
                         :personal-only                  personal-only
-                        :include-library?               true}) collections
+                        :include-library?               true
+                        :collection-type                collection_type}) collections
     ;; include Root Collection at beginning or results if archived or personal-only isn't `true`
     (if (or archived personal-only)
       collections
@@ -235,7 +240,7 @@
   the root, if `collection-id` is `nil`)."
   [_route-params
    {:keys [exclude-archived exclude-other-user-collections include-library
-           namespace namespaces shallow collection-id]}
+           namespace namespaces shallow collection-id collection_type]}
    :- [:map
        [:exclude-archived               {:default false} [:maybe :boolean]]
        [:exclude-other-user-collections {:default false} [:maybe :boolean]]
@@ -243,7 +248,8 @@
        [:namespace                      {:optional true} [:maybe ms/NonBlankString]]
        [:namespaces                     {:optional true} [:maybe [:vector {:decode/string (fn [x] (cond (vector? x) x x [x]))} :string]]]
        [:shallow                        {:default false} [:maybe :boolean]]
-       [:collection-id                  {:optional true} [:maybe ms/PositiveInt]]]]
+       [:collection-id                  {:optional true} [:maybe ms/PositiveInt]]
+       [:collection_type                {:optional true} [:maybe ms/NonBlankString]]]]
   (api/check-400
    (not (and namespace (seq namespaces))))
   (let [archived    (if exclude-archived false nil)
@@ -257,7 +263,8 @@
                                              :namespaces                     namespaces
                                              :shallow                        shallow
                                              :collection-id                  collection-id
-                                             :include-library?               include-library})
+                                             :include-library?               include-library
+                                             :collection-type                collection_type})
                         (t2/hydrate :can_write))]
     (if shallow
       (shallow-tree-from-collection-id collections)
@@ -272,6 +279,11 @@
                                                (t2/reducible-query {:select-distinct [:collection_id :type]
                                                                     :from            [:report_card]
                                                                     :where           [:= :archived false]}))
+                                       {:dashboard (->> (t2/query {:select-distinct [:collection_id]
+                                                                   :from :report_dashboard
+                                                                   :where [:= :archived false]})
+                                                        (map :collection_id)
+                                                        (into #{}))}
                                        ;; Tables in collections are an EE feature (library)
                                        (when (premium-features/has-feature? :library)
                                          {:table (->> (t2/query {:select-distinct [:collection_id]
@@ -321,7 +333,7 @@
 
 (def ^:private CollectionType
   "Collection types that the root/items endpoint can filter on"
-  [:enum "remote-synced"])
+  [:enum "remote-synced" "query" "dashboard"])
 
 (def ^:private CollectionChildrenOptions
   [:map
@@ -1411,6 +1423,7 @@
    [:description     {:optional true} [:maybe ms/NonBlankString]]
    [:parent_id       {:optional true} [:maybe ms/PositiveInt]]
    [:namespace       {:optional true} [:maybe ms/NonBlankString]]
+   [:type            {:optional true} [:maybe CollectionType]]
    [:authority_level {:optional true} [:maybe collection/AuthorityLevel]]])
 
 (def ^:private NewCollectionArguments
@@ -1460,6 +1473,7 @@
             [:description     {:optional true} [:maybe ms/NonBlankString]]
             [:parent_id       {:optional true} [:maybe ms/PositiveInt]]
             [:namespace       {:optional true} [:maybe ms/NonBlankString]]
+            [:type            {:optional true} [:maybe CollectionType]]
             [:authority_level {:optional true} [:maybe collection/AuthorityLevel]]]]
   (create-collection! body))
 
@@ -1713,20 +1727,23 @@
                     [:id [:or ms/PositiveInt ms/NanoIdString]]]
    {:keys [models archived pinned_state sort_column sort_direction official_collections_first
            include_can_run_adhoc_query
-           show_dashboard_questions]} :- [:map
-                                          [:models                      {:optional true} [:maybe Models]]
-                                          [:archived                    {:default false} [:maybe ms/BooleanValue]]
-                                          [:include_can_run_adhoc_query {:default false} [:maybe ms/BooleanValue]]
-                                          [:pinned_state                {:optional true} [:maybe (into [:enum] valid-pinned-state-values)]]
-                                          [:sort_column                 {:optional true} [:maybe (into [:enum] valid-sort-columns)]]
-                                          [:sort_direction              {:optional true} [:maybe (into [:enum] valid-sort-directions)]]
-                                          [:official_collections_first  {:optional true} [:maybe ms/MaybeBooleanValue]]
-                                          [:show_dashboard_questions    {:default false} [:maybe ms/BooleanValue]]]]
+           show_dashboard_questions
+           collection_type]} :- [:map
+                                 [:models                      {:optional true} [:maybe Models]]
+                                 [:collection_type             {:optional true} CollectionType]
+                                 [:archived                    {:default false} [:maybe ms/BooleanValue]]
+                                 [:include_can_run_adhoc_query {:default false} [:maybe ms/BooleanValue]]
+                                 [:pinned_state                {:optional true} [:maybe (into [:enum] valid-pinned-state-values)]]
+                                 [:sort_column                 {:optional true} [:maybe (into [:enum] valid-sort-columns)]]
+                                 [:sort_direction              {:optional true} [:maybe (into [:enum] valid-sort-directions)]]
+                                 [:official_collections_first  {:optional true} [:maybe ms/MaybeBooleanValue]]
+                                 [:show_dashboard_questions    {:default false} [:maybe ms/BooleanValue]]]]
   (let [resolved-id (eid-translation/->id-or-404 :collection id)
         model-kwds (set (map keyword (u/one-or-many models)))
         collection (api/read-check :model/Collection resolved-id)]
     (u/prog1 (collection-children collection
                                   {:show-dashboard-questions?   show_dashboard_questions
+                                   :collection-type             collection_type
                                    :models                      model-kwds
                                    :include-library?             true
                                    :archived?                   (or archived (:archived collection) (collection/is-trash? collection))

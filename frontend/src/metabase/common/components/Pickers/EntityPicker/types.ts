@@ -6,6 +6,7 @@ import type {
   CollectionId,
   CollectionItem,
   CollectionNamespace,
+  CollectionType,
   DashboardId,
   DatabaseId,
   NativeQuerySnippet,
@@ -49,6 +50,7 @@ export type EntityPickerProps = {
   namespaces?: CollectionNamespace[];
   options: EntityPickerOptions;
   searchParams?: Partial<SearchRequest>;
+  collectionTypeFilter?: CollectionType;
   value?: OmniPickerValue;
   searchQuery?: string;
   recentsContext?: RecentContexts[];

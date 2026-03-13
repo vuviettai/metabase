@@ -34,6 +34,7 @@ export const EntityPickerProvider = ({
     options: value.options,
     namespaces,
     models: getValidCollectionItemModels(value.models),
+    collectionTypeFilter: value.collectionTypeFilter,
   });
 
   const [previousPath, setPreviousPath] = useState<OmniPickerItem[]>([]);

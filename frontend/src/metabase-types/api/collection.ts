@@ -34,11 +34,17 @@ export type CollectionId =
   | "tenant"
   | "trash";
 
-export type CollectionContentModel = "card" | "dataset" | "metric";
+export type CollectionContentModel =
+  | "card"
+  | "dataset"
+  | "metric"
+  | "dashboard";
 
 export type CollectionAuthorityLevel = "official" | null;
 
 export type CollectionType =
+  | "query"
+  | "dashboard"
   | "instance-analytics"
   | "trash"
   | "remote-synced"
@@ -225,6 +231,7 @@ export interface CreateCollectionRequest {
   parent_id?: CollectionId | null;
   namespace?: CollectionNamespace;
   authority_level?: CollectionAuthorityLevel;
+  type?: CollectionType;
   is_shared_tenant_collection?: boolean;
 }
 

@@ -59,6 +59,7 @@ export {
   type IllustrationValue,
 } from "./oss/core";
 export {
+  PLUGIN_NAVBAR,
   PLUGIN_ADMIN_NAVBAR_ITEM_GETTERS,
   type GetAdminNavbarItems,
 } from "./oss/navbar";

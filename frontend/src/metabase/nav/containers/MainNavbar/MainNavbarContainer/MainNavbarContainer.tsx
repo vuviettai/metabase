@@ -31,7 +31,12 @@ import {
   getUserCanWriteToCollections,
 } from "metabase/selectors/user";
 import type Database from "metabase-lib/v1/metadata/Database";
-import type { Bookmark, Collection, User } from "metabase-types/api";
+import type {
+  Bookmark,
+  Collection,
+  CollectionType,
+  User,
+} from "metabase-types/api";
 import type { State } from "metabase-types/store";
 
 import { NavbarErrorView } from "../NavbarErrorView";
@@ -90,6 +95,7 @@ function MainNavbarContainer({
   ...props
 }: Props) {
   const [modal, setModal] = useState<NavbarModal>(null);
+  const [newCollectionType, setNewCollectionType] = useState<CollectionType>();
   const canWriteToCollections = useSelector(getUserCanWriteToCollections);
   const isTenantUser = useSelector(getIsTenantUser);
 
@@ -166,16 +172,24 @@ function MainNavbarContainer({
     [bookmarks, onReorderBookmarks],
   );
 
-  const onCreateNewCollection = useCallback(() => {
-    setModal("MODAL_NEW_COLLECTION");
-  }, []);
+  const onCreateNewCollection = useCallback(
+    (collectionType?: CollectionType) => {
+      setNewCollectionType(collectionType);
+      setModal("MODAL_NEW_COLLECTION");
+    },
+    [],
+  );
 
-  const closeModal = useCallback(() => setModal(null), []);
+  const closeModal = useCallback(() => {
+    setModal(null);
+    setNewCollectionType(undefined);
+  }, []);
 
   const renderModalContent = useCallback(() => {
     if (modal === "MODAL_NEW_COLLECTION") {
       return (
         <CreateCollectionModal
+          collectionType={newCollectionType}
           onClose={closeModal}
           onCreate={(collection: Collection) => {
             closeModal();
@@ -185,7 +199,7 @@ function MainNavbarContainer({
       );
     }
     return null;
-  }, [modal, closeModal, onChangeLocation]);
+  }, [modal, closeModal, onChangeLocation, newCollectionType]);
 
   const allError = props.allError || !!error;
   if (allError) {

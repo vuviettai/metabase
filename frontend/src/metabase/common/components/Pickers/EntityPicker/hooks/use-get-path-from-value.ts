@@ -22,6 +22,7 @@ import type {
   SchemaName,
 } from "metabase-types/api";
 
+import { QUERY_ROOT_COLLECTION_ID } from "../constants";
 import type {
   EntityPickerOptions,
   OmniPickerCollectionItem,
@@ -40,11 +41,13 @@ const getDefaultPath = async ({
   options,
   libraryCollection,
   namespaces,
+  collectionTypeFilter,
   dispatch,
 }: {
   options: EntityPickerOptions;
   libraryCollection?: LibraryCollection;
   namespaces: CollectionNamespace[];
+  collectionTypeFilter?: Collection["type"];
   dispatch: DispatchFn;
 }): Promise<OmniPickerItem[]> => {
   if (libraryCollection && options.hasLibrary) {
@@ -77,6 +80,16 @@ const getDefaultPath = async ({
   }
   if (options.hasRootCollection) {
     const namespace = namespaces[0];
+    if (collectionTypeFilter === "query") {
+      return [
+        {
+          ...(await getRootCollectionItem({ namespace, dispatch })),
+          id: QUERY_ROOT_COLLECTION_ID,
+          name: t`Our Queries`,
+        },
+      ];
+    }
+
     return [await getRootCollectionItem({ namespace, dispatch })];
   }
   return [];
@@ -87,11 +100,13 @@ export function useGetPathFromValue({
   options,
   namespaces,
   models,
+  collectionTypeFilter,
 }: {
   value?: OmniPickerValue;
   options: EntityPickerOptions;
   namespaces: CollectionNamespace[];
   models: OmniPickerCollectionItem["model"][];
+  collectionTypeFilter?: Collection["type"];
 }) {
   const [path, setPath] = useState<OmniPickerItem[]>([]);
   const [isLoadingPath, setIsLoadingPath] = useState(false);
@@ -112,12 +127,16 @@ export function useGetPathFromValue({
     setIsLoadingPath(true);
 
     if (!value) {
-      getDefaultPath({ options, libraryCollection, namespaces, dispatch }).then(
-        (path) => {
-          setPath(path);
-          setIsLoadingPath(false);
-        },
-      );
+      getDefaultPath({
+        options,
+        libraryCollection,
+        namespaces,
+        collectionTypeFilter,
+        dispatch,
+      }).then((path) => {
+        setPath(path);
+        setIsLoadingPath(false);
+      });
       return;
     }
 
@@ -356,6 +375,21 @@ async function getCollectionPathFromValue({
       dispatch,
     });
     return [rootCollectionItem];
+  }
+
+  if (value.id === QUERY_ROOT_COLLECTION_ID) {
+    const rootCollectionItem = await getRootCollectionItem({
+      namespace: value.namespace ?? null,
+      dispatch,
+    });
+
+    return [
+      {
+        ...rootCollectionItem,
+        id: QUERY_ROOT_COLLECTION_ID,
+        name: t`Our Queries`,
+      },
+    ];
   }
 
   const item = await getItemByModel(value, dispatch).catch(console.error);

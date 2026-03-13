@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { useListCollectionsQuery } from "metabase/api";
 import type { Collection } from "metabase-types/api";
 
+import { useOmniPickerContext } from "../../context";
 import type { OmniPickerItem } from "../../types";
 import { allCollectionModels } from "../../utils";
 
@@ -13,12 +14,15 @@ export const PersonalCollectionsItemList = ({
 }: {
   pathIndex: number;
 }) => {
+  const { collectionTypeFilter } = useOmniPickerContext();
+
   const {
     data: collections,
     error,
     isLoading,
   } = useListCollectionsQuery({
     "personal-only": true,
+    collection_type: collectionTypeFilter,
   });
 
   const topLevelPersonalCollections = useMemo(

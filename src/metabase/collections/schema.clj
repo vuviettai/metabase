@@ -3,9 +3,11 @@
    [metabase.util.malli.registry :as mr]
    [metabase.util.malli.schema :as ms]))
 
-(mr/def ::CollectionContentModel [:enum "card" "dataset" "metric"])
+(mr/def ::CollectionContentModel [:enum "card" "dataset" "metric" "dashboard"])
 
 (mr/def ::CollectionType [:enum
+                          "query"
+                          "dashboard"
                           "instance-analytics"
                           "trash"
                           "remote-synced"

@@ -31,7 +31,7 @@ import type {
 } from "../types";
 import { getValidCollectionItemModels } from "../utils";
 
-import { getRootCollectionItem } from "./utils";
+import { getOurQueries, getRootCollectionItem } from "./utils";
 
 const personalCollectionsRoot: OmniPickerCollectionItem = {
   ...PERSONAL_COLLECTIONS,
@@ -46,7 +46,8 @@ const personalCollectionsRoot: OmniPickerCollectionItem = {
  * This will generate a list of the top level items for the entity picker
  */
 export const useRootItems = () => {
-  const { options, models, searchQuery, namespaces } = useOmniPickerContext();
+  const { options, models, searchQuery, namespaces, collectionTypeFilter } =
+    useOmniPickerContext();
   const isAdmin = useSelector(getUserIsAdmin);
   const hasTenants = useSetting("use-tenants");
   const transformsEnabled = useHasTokenFeature("transforms");
@@ -92,6 +93,7 @@ export const useRootItems = () => {
       totalPersonalCollectionItems,
       libraryCollection,
       namespaces,
+      collectionTypeFilter,
       models,
       tenantsEnabled,
       transformsEnabled,
@@ -114,6 +116,7 @@ export const useRootItems = () => {
     totalPersonalCollectionItems,
     libraryCollection,
     namespaces,
+    collectionTypeFilter,
     models,
     tenantsEnabled,
     transformsEnabled,
@@ -141,6 +144,7 @@ async function getRootItems({
   totalPersonalCollectionItems,
   libraryCollection,
   namespaces,
+  collectionTypeFilter,
   models,
   tenantsEnabled,
   transformsEnabled,
@@ -156,6 +160,7 @@ async function getRootItems({
   totalPersonalCollectionItems: number;
   libraryCollection?: OmniPickerItem;
   namespaces: CollectionNamespace[];
+  collectionTypeFilter?: Collection["type"];
   models: OmniPickerItem["model"][];
   tenantsEnabled: boolean;
   transformsEnabled: boolean;
@@ -233,15 +238,19 @@ async function getRootItems({
   }
 
   if (options?.hasRootCollection && namespaces.includes(null)) {
-    collectionItems.push({
-      ...(await getRootCollectionItem({
-        namespace: null,
-        dispatch,
-      })),
-      model: "collection",
-      here: ["collection"],
-      below: validCollectionModels,
-    });
+    if (collectionTypeFilter === "query") {
+      collectionItems.push(getOurQueries());
+    } else {
+      collectionItems.push({
+        ...(await getRootCollectionItem({
+          namespace: null,
+          dispatch,
+        })),
+        model: "collection",
+        here: ["collection"],
+        below: validCollectionModels,
+      });
+    }
   }
 
   if (

@@ -18,6 +18,7 @@ import type {
   OmniPickerItem,
 } from "metabase/common/components/Pickers";
 import { CollectionPickerModal } from "metabase/common/components/Pickers";
+import { QUERY_ROOT_COLLECTION_ID } from "metabase/common/components/Pickers/EntityPicker/constants";
 import { SnippetCollectionName } from "metabase/common/components/SnippetCollectionName";
 import { TransformCollectionName } from "metabase/common/components/TransformCollectionName";
 import { useUniqueId } from "metabase/common/hooks/use-unique-id";
@@ -25,7 +26,11 @@ import { Collections } from "metabase/entities/collections";
 import { useSelector } from "metabase/lib/redux";
 import { PLUGIN_TENANTS } from "metabase/plugins";
 import { Button, Icon } from "metabase/ui";
-import type { CollectionId, CollectionNamespace } from "metabase-types/api";
+import type {
+  CollectionId,
+  CollectionNamespace,
+  CollectionType,
+} from "metabase-types/api";
 
 interface FormCollectionPickerProps extends HTMLAttributes<HTMLDivElement> {
   name: string;
@@ -35,6 +40,7 @@ interface FormCollectionPickerProps extends HTMLAttributes<HTMLDivElement> {
   onOpenCollectionChange?: (collectionId: CollectionId) => void;
   filterPersonalCollections?: FilterItemsInPersonalCollection;
   entityType?: EntityType;
+  collectionTypeFilter?: CollectionType;
   collectionPickerModalProps?: Partial<EntityPickerProps>;
   onCollectionSelect?: (collection: OmniPickerItem) => void;
 }
@@ -74,6 +80,7 @@ function FormCollectionPicker({
   placeholder = t`Select a collection`,
   filterPersonalCollections,
   entityType,
+  collectionTypeFilter,
   collectionPickerModalProps,
   onCollectionSelect,
 }: FormCollectionPickerProps) {
@@ -149,11 +156,31 @@ function FormCollectionPicker({
       } else {
         setCollectionNamespace(null);
       }
-      setValue(canonicalCollectionId(collection.id));
+      const selectedId =
+        collection.id === QUERY_ROOT_COLLECTION_ID ? "root" : collection.id;
+      setValue(canonicalCollectionId(selectedId));
       setIsPickerOpen(false);
     },
     [onCollectionSelect, setValue],
   );
+
+  const isRootCollectionValue = value == null || value === "root";
+
+  const pickerValue =
+    collectionTypeFilter === "query" && isRootCollectionValue
+      ? {
+          id: QUERY_ROOT_COLLECTION_ID,
+          model: "collection" as const,
+          namespace: collectionNamespace,
+        }
+      : {
+          id: value,
+          model: "collection" as const,
+          namespace: collectionNamespace,
+        };
+
+  const shouldDisplayOurQueries =
+    collectionTypeFilter === "query" && isRootCollectionValue;
 
   return (
     <>
@@ -178,7 +205,9 @@ function FormCollectionPicker({
             root: { "&:active": { transform: "none" } },
           }}
         >
-          {isValidCollectionId(value) ? (
+          {shouldDisplayOurQueries ? (
+            t`Our Queries`
+          ) : isValidCollectionId(value) ? (
             <ItemName id={value} namespace={collectionNamespace} />
           ) : (
             placeholder
@@ -188,15 +217,12 @@ function FormCollectionPicker({
       {isPickerOpen && (
         <CollectionPickerModal
           title={t`Select a collection`}
-          value={{
-            id: value,
-            model: "collection",
-            namespace: collectionNamespace,
-          }}
+          value={pickerValue}
           onChange={handleChange}
           onClose={() => setIsPickerOpen(false)}
           options={options}
           entityType={entityType}
+          collectionTypeFilter={collectionTypeFilter}
           {...collectionPickerModalProps}
         />
       )}

@@ -21,7 +21,7 @@ import { Form, FormProvider } from "metabase/forms";
 import * as Errors from "metabase/lib/errors";
 import { connect } from "metabase/lib/redux";
 import { PLUGIN_TENANTS } from "metabase/plugins";
-import type { Collection } from "metabase-types/api";
+import type { Collection, CollectionType } from "metabase-types/api";
 import type { State } from "metabase-types/store";
 
 import { FormAuthorityLevelField } from "../../containers/FormAuthorityLevelFieldContainer";
@@ -41,10 +41,12 @@ export interface CreateCollectionProperties {
   name: string;
   description: string | null;
   parent_id: Collection["id"];
+  type?: CollectionType;
 }
 
 export interface CreateCollectionFormOwnProps {
   collectionId?: Collection["id"]; // can be used by `getInitialCollectionId`
+  createCollectionType?: CollectionType;
   onSubmit: (collection: CreateCollectionProperties) => void;
   onCancel?: () => void;
   filterPersonalCollections?: FilterItemsInPersonalCollection;
@@ -84,6 +86,7 @@ const mapDispatchToProps = {
 
 function CreateCollectionForm({
   initialCollectionId,
+  createCollectionType,
   onSubmit,
   onCancel,
   filterPersonalCollections,
@@ -141,6 +144,7 @@ function CreateCollectionForm({
                 title={t`Collection it's saved in`}
                 filterPersonalCollections={filterPersonalCollections}
                 entityType="collection"
+                collectionTypeFilter={createCollectionType}
                 onCollectionSelect={setSelectedParentCollection}
               />
             )}

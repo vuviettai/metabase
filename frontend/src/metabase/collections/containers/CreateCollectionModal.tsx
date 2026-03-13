@@ -8,7 +8,7 @@ import { Collections } from "metabase/entities/collections";
 import { connect } from "metabase/lib/redux";
 import * as Urls from "metabase/lib/urls";
 import { Modal } from "metabase/ui";
-import type { Collection } from "metabase-types/api";
+import type { Collection, CollectionType } from "metabase-types/api";
 import type { State } from "metabase-types/store";
 
 import type { CreateCollectionFormOwnProps } from "../components/CreateCollectionForm";
@@ -19,6 +19,7 @@ interface CreateCollectionModalOwnProps
   extends Omit<CreateCollectionFormOwnProps, "onCancel" | "onSubmit"> {
   onCreate?: (collection: Collection) => void;
   onClose: () => void;
+  collectionType?: CollectionType;
 }
 
 interface CreateCollectionModalDispatchProps {
@@ -39,12 +40,16 @@ function CreateCollectionModal({
   onCreate,
   onChangeLocation,
   onClose,
+  collectionType,
   handleCreateCollection,
   ...props
 }: Props) {
   const handleCreate = useCallback(
     async (values: CreateCollectionProperties) => {
-      const action = await handleCreateCollection(values);
+      const action = await handleCreateCollection({
+        ...values,
+        type: collectionType,
+      });
       const collection = Collections.HACK_getObjectFromAction(action);
 
       if (typeof onCreate === "function") {
@@ -54,7 +59,13 @@ function CreateCollectionModal({
         onChangeLocation(Urls.collection(collection));
       }
     },
-    [onCreate, onChangeLocation, onClose, handleCreateCollection],
+    [
+      onCreate,
+      onChangeLocation,
+      onClose,
+      handleCreateCollection,
+      collectionType,
+    ],
   );
 
   useEscapeToCloseModal(onClose);
@@ -71,6 +82,7 @@ function CreateCollectionModal({
     >
       <CreateCollectionForm
         {...props}
+        createCollectionType={collectionType}
         onSubmit={handleCreate}
         onCancel={onClose}
       />

@@ -3693,7 +3693,7 @@ msgstr "Chọn một mô hình"
 
 #: frontend/src/metabase/collections/components/CreateCollectionForm/CreateCollectionForm.tsx:128
 msgid "My new fantastic collection"
-msgstr "Bộ sưu tập mới tuyệt vời của tôi"
+msgstr "Bộ sưu tập mới của tôi"
 
 #: enterprise/frontend/src/metabase-enterprise/snippets/components/SnippetCollectionForm.tsx:135
 #: frontend/src/metabase/actions/containers/ActionCreator/CreateActionForm/CreateActionForm.tsx:68
@@ -3704,11 +3704,11 @@ msgstr "Bộ sưu tập mới tuyệt vời của tôi"
 #: frontend/src/metabase/query_builder/components/template_tags/SnippetForm/SnippetForm.tsx:98
 #: frontend/src/metabase/questions/components/CopyCardForm/CopyCardForm.tsx:123
 msgid "It's optional but oh, so helpful"
-msgstr "Nó không bắt buộc, nhưng có ích đó"
+msgstr "Nó không bắt buộc, nhưng có ích"
 
 #: frontend/src/metabase/collections/components/CreateCollectionForm/CreateCollectionForm.tsx:141
 msgid "Collection it's saved in"
-msgstr "Bộ sưu tập đã được lưu trongBộ sưu tập đã được lưu trong"
+msgstr "Bộ sưu tập được lưu trong"
 
 #: frontend/src/metabase/collections/components/MoveCollectionModal/MoveCollectionModal.tsx:37
 #: frontend/src/metabase/common/components/Pickers/MoveModal/MoveModal.tsx:283
@@ -5069,6 +5069,11 @@ msgstr "Các phân tích của chúng ta"
 #: frontend/src/metabase/entities/collections/constants.ts:20
 msgid "My personal collection"
 msgstr "Bộ sưu tập cá nhân của tôi"
+
+#: frontend/src/metabase/common/components/Pickers/EntityPicker/hooks/utils.ts:30
+#: frontend/src/metabase/collections/containers/FormCollectionPicker/FormCollectionPicker.tsx:176
+msgid "Our Queries"
+msgstr "Các truy vấn của chúng ta"
 
 #: frontend/src/metabase/entities/collections/constants.ts:32
 msgid "All personal collections"
@@ -14878,7 +14883,7 @@ msgstr "Hãy truy cập vào đây"
 
 #: enterprise/frontend/src/metabase-enterprise/dependencies/components/FilterOptionsPicker/LocationFilterPicker/LocationFilterPicker.tsx:33
 msgid "Include items in personal collections"
-msgstr "Bao gồm các vật phẩm trong bộ sưu tập cá nhân"
+msgstr "Bao gồm các mục trong bộ sưu tập cá nhân"
 
 #: enterprise/frontend/src/metabase-enterprise/dependencies/components/SortOptionsPicker/utils.tsx:29
 msgid "Ascending"
@@ -17923,7 +17928,7 @@ msgstr "Trang chủ"
 
 #: frontend/src/metabase/nav/containers/MainNavbar/MainNavbarContainer/MainNavbarView.tsx:300
 msgid "Other users' personal collections"
-msgstr "Bộ sưu tập cá nhân của người dùng khác"
+msgstr "Bộ sưu tập cá nhân của người khác"
 
 #: frontend/src/metabase/notifications/modals/CreateOrEditQuestionAlertModal/components/NotificationSchedule/NotificationSchedule.tsx:56
 msgid "Alerts will be sent"
@@ -19910,7 +19915,7 @@ msgstr "Hủy lọc"
 
 #: frontend/src/metabase/visualizations/components/legend/Legend.jsx:57
 msgid "Legend"
-msgstr "Huyền thoại"
+msgstr "Chú giải"
 
 #: frontend/src/metabase/visualizations/components/legend/Legend.jsx:86
 #, javascript-format
@@ -21065,7 +21070,7 @@ msgstr "Tạo bộ sưu tập dùng chung"
 #: enterprise/frontend/src/metabase-enterprise/tenants/components/TenantUsersList/TenantUsersList.tsx:19
 #: enterprise/frontend/src/metabase-enterprise/tenants/components/TenantUsersPersonalCollectionList/TenantUsersPersonalCollectionList.tsx:30
 msgid "Tenant users' personal collections"
-msgstr "Bộ sưu tập cá nhân của người dùng thuê nhà"
+msgstr "Bộ sưu tập cá nhân của người dùng thuê"
 
 #: enterprise/frontend/src/metabase-enterprise/tenants/components/MainNavSharedCollections/MainNavSharedCollections.tsx:166
 msgid "New shared collection"
@@ -26706,7 +26711,7 @@ msgstr "Kích thước"
 
 #: frontend/src/metabase/visualizations/visualizations/PieChart/chart-definition.ts:211
 msgid "Show legend"
-msgstr "Hiển thị huyền thoại"
+msgstr "Hiển thị chú giải"
 
 #: frontend/src/metabase/visualizations/visualizations/PieChart/chart-definition.ts:235
 msgid "Show labels"
@@ -26718,7 +26723,7 @@ msgstr "Hiển thị phần trăm"
 
 #: frontend/src/metabase/visualizations/visualizations/PieChart/chart-definition.ts:260
 msgid "In legend"
-msgstr "Hiển thị huyền thoại"
+msgstr "Hiển thị chú giải"
 
 #: frontend/src/metabase/visualizations/visualizations/PieChart/chart-definition.ts:266
 msgid "On the chart"

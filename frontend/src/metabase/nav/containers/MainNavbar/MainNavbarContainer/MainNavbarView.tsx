@@ -1,6 +1,6 @@
 import { useDisclosure } from "@mantine/hooks";
 import type { MouseEvent } from "react";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { t } from "ttag";
 import _ from "underscore";
 
@@ -32,7 +32,7 @@ import {
   getUserCanWriteToCollections,
 } from "metabase/selectors/user";
 import { ActionIcon, Icon, Tooltip } from "metabase/ui";
-import type { Bookmark, Collection } from "metabase-types/api";
+import type { Bookmark, Collection, CollectionType } from "metabase-types/api";
 
 import {
   PaddedSidebarLink,
@@ -65,7 +65,7 @@ type Props = {
   showExternalCollectionsSection: boolean;
   handleCloseNavbar: () => void;
   handleLogout: () => void;
-  handleCreateNewCollection: () => void;
+  handleCreateNewCollection: (collectionType?: CollectionType) => void;
   reorderBookmarks: ({
     newIndex,
     oldIndex,
@@ -75,6 +75,36 @@ type Props = {
   }) => Promise<any>;
 };
 const OTHER_USERS_COLLECTIONS_URL = Urls.otherUsersPersonalCollections();
+
+function filterCollectionsByType(
+  collections: CollectionTreeItem[],
+  {
+    type,
+    includeUntyped,
+  }: {
+    type: CollectionType;
+    includeUntyped?: boolean;
+  },
+): CollectionTreeItem[] {
+  return collections.flatMap((collection) => {
+    const children = filterCollectionsByType(collection.children ?? [], {
+      type,
+      includeUntyped,
+    });
+
+    const matchesType =
+      collection.type === type || (includeUntyped && collection.type == null);
+
+    if (!matchesType && children.length === 0) {
+      return [];
+    }
+
+    return {
+      ...collection,
+      children,
+    };
+  });
+}
 
 export function MainNavbarView({
   bookmarks,
@@ -92,9 +122,10 @@ export function MainNavbarView({
   const [expandBookmarks = true, setExpandBookmarks] = useUserSetting(
     "expand-bookmarks-in-nav",
   );
-  const [expandCollections = true, setExpandCollections] = useUserSetting(
-    "expand-collections-in-nav",
-  );
+  const [expandQuestionCollections = true, setExpandQuestionCollections] =
+    useUserSetting("expand-collections-in-nav");
+  const [expandDashboardCollections, setExpandDashboardCollections] =
+    useState(true);
 
   const isAtHomepageDashboard = useIsAtHomepageDashboard();
   const canWriteToCollections = useSelector(getUserCanWriteToCollections);
@@ -167,15 +198,25 @@ export function MainNavbarView({
       currentUser,
     ]);
 
+  const questionCollections = useMemo(
+    () => filterCollectionsByType(regularCollections, { type: "query" }),
+    [regularCollections],
+  );
+
+  const dashboardCollections = useMemo(
+    () =>
+      filterCollectionsByType(regularCollections, {
+        type: "dashboard",
+        includeUntyped: true,
+      }),
+    [regularCollections],
+  );
+
   const isNewInstance = useSelector(getIsNewInstance);
   const canAccessOnboarding = useSelector(getCanAccessOnboardingPage);
   const shouldDisplayGettingStarted = isNewInstance && canAccessOnboarding;
 
   const showOtherUsersCollections = useShowOtherUsersCollections();
-
-  const collectionsHeading = showExternalCollectionsSection
-    ? t`Internal Collections`
-    : t`Collections`;
 
   return (
     <ErrorBoundary>
@@ -248,15 +289,16 @@ export function MainNavbarView({
             selectedId={collectionItem?.id}
             onItemSelect={onItemSelect}
           />
-          {/* Chi tieu section */}
-          {/* <SidebarSection>
+          <SidebarSection>
             <ErrorBoundary>
               <CollapseSection
-                header={<SidebarHeading>{collectionsHeading}</SidebarHeading>}
-                initialState={expandCollections ? "expanded" : "collapsed"}
+                header={<SidebarHeading>{t`Query Collections`}</SidebarHeading>}
+                initialState={
+                  expandQuestionCollections ? "expanded" : "collapsed"
+                }
                 iconPosition="right"
                 iconSize={8}
-                onToggle={setExpandCollections}
+                onToggle={setExpandQuestionCollections}
                 rightAction={
                   canWriteToCollections && !isTenantUser ? (
                     <Tooltip label={t`Create a new collection`}>
@@ -265,7 +307,7 @@ export function MainNavbarView({
                         color="text-secondary"
                         onClick={() => {
                           trackNewCollectionFromNavInitiated();
-                          handleCreateNewCollection();
+                          handleCreateNewCollection("query");
                         }}
                       >
                         <Icon name="add" />
@@ -274,22 +316,22 @@ export function MainNavbarView({
                   ) : null
                 }
                 role="section"
-                aria-label={t`Collections`}
+                aria-label={t`Query Collections`}
               >
                 {PLUGIN_REMOTE_SYNC.CollectionsNavTree ? (
                   <PLUGIN_REMOTE_SYNC.CollectionsNavTree
-                    collections={regularCollections}
+                    collections={questionCollections}
                     selectedId={collectionItem?.id}
                     onSelect={onItemSelect}
                   />
                 ) : (
                   <Tree
-                    data={regularCollections}
+                    data={questionCollections}
                     selectedId={collectionItem?.id}
                     onSelect={onItemSelect}
                     TreeNode={SidebarCollectionLink}
                     role="tree"
-                    aria-label="collection-tree"
+                    aria-label="question-collection-tree"
                   />
                 )}
                 {showOtherUsersCollections && (
@@ -302,17 +344,20 @@ export function MainNavbarView({
                 )}
               </CollapseSection>
             </ErrorBoundary>
-          </SidebarSection> */}
+          </SidebarSection>
 
-          {/* Dashboard section */}
           <SidebarSection>
             <ErrorBoundary>
               <CollapseSection
-                header={<SidebarHeading>{collectionsHeading}</SidebarHeading>}
-                initialState={expandCollections ? "expanded" : "collapsed"}
+                header={
+                  <SidebarHeading>{t`Dashboard Collections`}</SidebarHeading>
+                }
+                initialState={
+                  expandDashboardCollections ? "expanded" : "collapsed"
+                }
                 iconPosition="right"
                 iconSize={8}
-                onToggle={setExpandCollections}
+                onToggle={setExpandDashboardCollections}
                 rightAction={
                   canWriteToCollections && !isTenantUser ? (
                     <Tooltip label={t`Create a new collection`}>
@@ -321,7 +366,7 @@ export function MainNavbarView({
                         color="text-secondary"
                         onClick={() => {
                           trackNewCollectionFromNavInitiated();
-                          handleCreateNewCollection();
+                          handleCreateNewCollection("dashboard");
                         }}
                       >
                         <Icon name="add" />
@@ -330,31 +375,23 @@ export function MainNavbarView({
                   ) : null
                 }
                 role="section"
-                aria-label={t`Collections`}
+                aria-label={t`Dashboard Collections`}
               >
                 {PLUGIN_REMOTE_SYNC.CollectionsNavTree ? (
                   <PLUGIN_REMOTE_SYNC.CollectionsNavTree
-                    collections={regularCollections}
+                    collections={dashboardCollections}
                     selectedId={collectionItem?.id}
                     onSelect={onItemSelect}
                   />
                 ) : (
                   <Tree
-                    data={regularCollections}
+                    data={dashboardCollections}
                     selectedId={collectionItem?.id}
                     onSelect={onItemSelect}
                     TreeNode={SidebarCollectionLink}
                     role="tree"
-                    aria-label="collection-tree"
+                    aria-label="dashboard-collection-tree"
                   />
-                )}
-                {showOtherUsersCollections && (
-                  <PaddedSidebarLink
-                    icon="group"
-                    url={OTHER_USERS_COLLECTIONS_URL}
-                  >
-                    {t`Other users' personal collections`}
-                  </PaddedSidebarLink>
                 )}
               </CollapseSection>
             </ErrorBoundary>

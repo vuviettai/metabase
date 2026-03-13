@@ -7,6 +7,7 @@ import { PLUGIN_TENANTS } from "metabase/plugins";
 import { getRootCollectionItem as getTransformsRootCollectionItem } from "metabase/transforms/utils";
 import type { CollectionNamespace } from "metabase-types/api";
 
+import { QUERY_ROOT_COLLECTION_ID } from "../constants";
 import type { OmniPickerCollectionItem } from "../types";
 import { allCollectionModels } from "../utils";
 
@@ -14,6 +15,16 @@ export const getOurAnalytics = (): OmniPickerCollectionItem => ({
   model: "collection",
   id: "root",
   name: t`Our analytics`,
+  here: ["collection"],
+  below: allCollectionModels,
+  can_write: true,
+  namespace: null,
+});
+
+export const getOurQueries = (): OmniPickerCollectionItem => ({
+  model: "collection",
+  id: QUERY_ROOT_COLLECTION_ID,
+  name: t`Our Queries`,
   here: ["collection"],
   below: allCollectionModels,
   can_write: true,
